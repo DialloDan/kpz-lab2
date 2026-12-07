@@ -24,7 +24,8 @@
 |---|---|---|
 | Червоний | https://github.com/DialloDan/kpz-lab2/actions/runs/47917866831 | 4ac6d9b
  |
-| Зелений | | |
+| Зелений | https://github.com/DialloDan/kpz-lab2/actions/runs/47918827201 | 0387a80
+ |
 
 Яку зміну в Dockerfile внесено, щоб спрацювало правило:
 
@@ -41,7 +42,7 @@
 
 ## Крок 3. Пайплайн CI
 
-Посилання на файл `ci.yml`:
+Посилання на файл `ci.yml`: [.github/workflows/ci.yml](ci.yml)
 
 Посилання на перший зелений запуск:
 

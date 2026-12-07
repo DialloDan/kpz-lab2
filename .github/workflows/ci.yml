@@ -1,0 +1,76 @@
+name: lint
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Dockerfile'
+      - 'app/**'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint
+        run: docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - < Dockerfile
+
+  build-test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image with GitHub Actions cache
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          tags: kpz-app:ci
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run container
+        run: docker run -d --name kpz-ci -p 8080:5178 kpz-app:ci
+
+      - name: Wait for readiness and run smoke test
+        shell: bash
+        run: |
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/kpz-2 -o response.txt; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            echo "ERROR: endpoint did not become ready within 60 seconds"
+            exit 1
+          fi
+
+          expected="kpz-2-diallodan"
+          actual="$(cat response.txt)"
+          printf 'Expected: <%s>\nActual:   <%s>\n' "$expected" "$actual"
+
+          if [ "$actual" != "$expected" ]; then
+            echo "ERROR: response body does not match the expected value"
+            exit 1
+          fi
+
+          echo "Smoke test passed"
+
+      - name: Print container logs on failure
+        if: failure()
+        run: docker logs kpz-ci || true
+
+      - name: Remove container
+        if: always()
+        run: docker rm -f kpz-ci || true
