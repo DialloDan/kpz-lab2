@@ -8,7 +8,7 @@ const PORT = 5178;
 const slate = false;
 
 app.get('/kpz-2', (req, res) => {
-  res.type('text/plain').send(`kpz-2-diallodan`);
+    res.type('text/plain').send(`kpz-2-diallodan`);
 });
 
 app.listen(PORT, '0.0.0.0', () => {
