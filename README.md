@@ -22,19 +22,21 @@
 
 | | Посилання на запуск | SHA коміту |
 |---|---|---|
-| Червоний | | |
+| Червоний | https://github.com/DialloDan/kpz-lab2/actions/runs/47917866831 | 4ac6d9b
+ |
 | Зелений | | |
 
 Яку зміну в Dockerfile внесено, щоб спрацювало правило:
 
-```dockerfile
-
+```
+- FROM node:22
++ FROM node:latest
 ```
 
 Рядок логу з кодом правила (дослівно):
 
 ```
-
+-:1 DL3007 warning: Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag
 ```
 
 ## Крок 3. Пайплайн CI
