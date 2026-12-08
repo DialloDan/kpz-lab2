@@ -37,7 +37,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Run container
-        run: docker run -d --name kpz-ci -p 8080:5179 kpz-app:ci
+        run: docker run -d --name kpz-ci -p 8080:5178 kpz-app:ci
 
       - name: Wait for readiness and run smoke test
         shell: bash
