@@ -85,17 +85,40 @@ ERROR: endpoint did not become ready within 60 seconds
 |---|---|---|---|
 | 1 (кеш порожній) | https://github.com/DialloDan/kpz-lab2/actions/runs/48011552777 | 55s | — |
 | 2 (без змін) | https://github.com/DialloDan/kpz-lab2/actions/runs/48011552777 | 54s | нічого |
-| 3 (зміна коду) | | | |
+| 3 (зміна коду) | https://github.com/DialloDan/kpz-lab2/actions/runs/48012435907 | 1m 12s | код у server.js |
 
 Для запуску 3: які шари взято з кешу, які зібрано заново (фрагмент логу збірки):
 
 ```
+#6 [1/5] FROM docker.io/library/node:22@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844
+#6 resolve docker.io/library/node:22@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844 done
+#6 DONE 0.0s
 
+#7 importing cache manifest from gha:9050896588467796857
+#7 DONE 0.4s
+
+#5 [internal] load build context
+#5 transferring context: 628B done
+#5 DONE 0.0s
+
+#8 [2/5] WORKDIR /app
+#8 CACHED
+
+#9 [3/5] COPY app/package*.json ./
+#9 CACHED
+
+#10 [4/5] RUN npm install --omit=dev
+#10 CACHED
+
+#10 [4/5] RUN npm install --omit=dev
+...
+#11 [5/5] COPY app/ .
+#11 DONE 7.9s
 ```
 
 **Аналіз.** Поясніть різницю в тривалості між запусками. Чому в запуску 3 частина шарів перебудувалась, а частина ні? Що змінилося б для вашого Dockerfile, якби `mode` був протилежним до вашого варіанта?
 
-> 
+> У данному випадку задач тривалості задач замало, щоби різниця була достовірна, а не результатом швидкості Github Actions. Якщо б було `mode=min` експортувалося б лише шари, потрібні фінальному образу. Dockerfile одностадійний тому різниця була б непомітна.
 
 ## Крок 7. Перевірка тригера
 
@@ -103,11 +126,21 @@ ERROR: endpoint did not become ready within 60 seconds
 
 Підтвердження відсутності запуску (опис або знімок списку запусків):
 
-Для T3/T4 — запуск, ініційований іншою подією (посилання):
-
 **Аналіз.** Наведіть рядки `on:` вашого workflow і поясніть, чому цей коміт не запустив пайплайн.
 
-> 
+ci.yml:
+
+```
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Dockerfile'
+      - 'app/**'
+```
+
+> Workflow запускається лише для push у гілку `main`, якщо змінено `Dockerfile` або файли всередині `app/`.
 
 ## Декларація використання ШІ
 
