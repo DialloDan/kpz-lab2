@@ -18,6 +18,7 @@ jobs:
 
   build-test:
     runs-on: ubuntu-latest
+    needs: lint
     steps:
       - uses: actions/checkout@v4
 
@@ -32,8 +33,8 @@ jobs:
           tags: kpz-app:ci
           load: true
           push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=step-6
+          cache-to: type=gha,scope=step-6,mode=max
 
       - name: Run container
         run: docker run -d --name kpz-ci -p 8080:5178 kpz-app:ci
@@ -42,12 +43,16 @@ jobs:
         shell: bash
         run: |
           ready=0
-          if curl --fail --silent http://localhost:8080/kpz-2 -o response.txt; then
-            ready=1
-          fi
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/kpz-2 -o response.txt; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
 
           if [ "$ready" -ne 1 ]; then
-            echo "ERROR: endpoint did not become ready within 0 seconds"
+            echo "ERROR: endpoint did not become ready within 60 seconds"
             exit 1
           fi
 
